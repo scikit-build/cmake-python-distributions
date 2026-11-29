@@ -10,7 +10,7 @@ description = "CMake is an open-source, cross-platform family of tools designed 
 keywords = ["CMake", "build", "c++", "fortran", "cross-platform", "cross-compilation"]
 readme = "README.rst"
 license = "Apache-2.0 AND BSD-3-Clause"
-license-files = ["LICENSE_Apache_20", "LICENSE_BSD_3"]
+license-files = ["LICENSE_Apache_20", "cmake-licenses/CONTRIBUTORS.rst", "cmake-licenses/LICENSE.rst"]
 authors = [
     {name = "Jean-Christophe Fillion-Robin", email = "jchris.fillionr@kitware.com"},
 ]
