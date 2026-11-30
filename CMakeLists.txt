@@ -21,8 +21,6 @@ endif()
 
 if(CMakePythonDistributions_SUPERBUILD)
 
-  enable_language(CXX)
-
   #-----------------------------------------------------------------------------
   # Options
   set(default ON)
@@ -45,6 +43,14 @@ if(CMakePythonDistributions_SUPERBUILD)
   message(STATUS "Build CMake from source: ${BUILD_CMAKE_FROM_SOURCE}")
   message(STATUS "***************************************************")
 
+  if(NOT BUILD_CMAKE_FROM_SOURCE AND NOT (WIN32 OR APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+    message(FATAL_ERROR
+      "No pre-built CMake archive is available for ${CMAKE_SYSTEM_NAME}. "
+      "Set BUILD_CMAKE_FROM_SOURCE=ON to build from source."
+      )
+  endif()
+
+  enable_language(CXX)
   include(${CMAKE_CURRENT_SOURCE_DIR}/CMakeUrls.cmake)
 
   #-----------------------------------------------------------------------------
