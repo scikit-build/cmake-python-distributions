@@ -21,6 +21,8 @@ endif()
 
 if(CMakePythonDistributions_SUPERBUILD)
 
+  enable_language(CXX)
+
   #-----------------------------------------------------------------------------
   # Options
   set(default ON)
@@ -43,14 +45,6 @@ if(CMakePythonDistributions_SUPERBUILD)
   message(STATUS "Build CMake from source: ${BUILD_CMAKE_FROM_SOURCE}")
   message(STATUS "***************************************************")
 
-  if(NOT BUILD_CMAKE_FROM_SOURCE AND NOT (WIN32 OR APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux"))
-    message(FATAL_ERROR
-      "No pre-built CMake archive is available for ${CMAKE_SYSTEM_NAME}. "
-      "Set BUILD_CMAKE_FROM_SOURCE=ON to build from source."
-      )
-  endif()
-
-  enable_language(CXX)
   include(${CMAKE_CURRENT_SOURCE_DIR}/CMakeUrls.cmake)
 
   #-----------------------------------------------------------------------------
@@ -67,29 +61,6 @@ if(CMakePythonDistributions_SUPERBUILD)
 
   set(src_archive "unix_source")
   check_archive_var("${src_archive}")
-
-  set(binary_archive "linux32_binary")
-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(binary_archive "linux64_binary")
-  endif()
-  if(APPLE)
-    if(CMAKE_OSX_DEPLOYMENT_TARGET AND "${CMAKE_OSX_DEPLOYMENT_TARGET}" VERSION_LESS "10.10")
-      message(FATAL_ERROR "Unsupported macOS deployment target: ${CMAKE_OSX_DEPLOYMENT_TARGET} is less than 10.10")
-    else()
-      set(binary_archive "macos10_10_binary")
-    endif()
-  endif()
-  if(WIN32)
-    set(binary_archive "win32_binary")
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-      if(${CMAKE_SYSTEM_PROCESSOR} STREQUAL "ARM64" OR "$ENV{SETUPTOOLS_EXT_SUFFIX}" MATCHES arm64)
-        set(binary_archive "winarm64_binary")
-      else()
-        set(binary_archive "win64_binary")
-      endif()
-    endif()
-  endif()
-  check_archive_var("${binary_archive}")
 
   #-----------------------------------------------------------------------------
   include(ExternalProject)
@@ -338,6 +309,33 @@ if(CMakePythonDistributions_SUPERBUILD)
     #
     # CMakeProject_BINARY_DISTRIBUTION_DIR
     #
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      set(binary_archive "linux32_binary")
+      if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(binary_archive "linux64_binary")
+      endif()
+    elseif(APPLE)
+      if(CMAKE_OSX_DEPLOYMENT_TARGET AND "${CMAKE_OSX_DEPLOYMENT_TARGET}" VERSION_LESS "10.10")
+        message(FATAL_ERROR "Unsupported macOS deployment target: ${CMAKE_OSX_DEPLOYMENT_TARGET} is less than 10.10")
+      endif()
+      set(binary_archive "macos10_10_binary")
+    elseif(WIN32)
+      set(binary_archive "win32_binary")
+      if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        if("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "ARM64" OR "$ENV{SETUPTOOLS_EXT_SUFFIX}" MATCHES arm64)
+          set(binary_archive "winarm64_binary")
+        else()
+          set(binary_archive "win64_binary")
+        endif()
+      endif()
+    else()
+      message(FATAL_ERROR
+        "No pre-built CMake archive is available for ${CMAKE_SYSTEM_NAME}. "
+        "Set BUILD_CMAKE_FROM_SOURCE=ON to build from source."
+        )
+    endif()
+    check_archive_var("${binary_archive}")
 
     if(${binary_archive}_sha256 STREQUAL "NA")
       message(FATAL_ERROR "Pre-built archives not available for '${binary_archive}'. Consider setting BUILD_CMAKE_FROM_SOURCE to ON.")
