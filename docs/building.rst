@@ -86,6 +86,7 @@ a different default:
 - Linux: ``ON``
 - macOS: ``OFF``
 - Windows: ``OFF``
+- FreeBSD: ``ON`` (a source build is required)
 
 Controlling verbosity
 ---------------------
