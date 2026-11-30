@@ -205,6 +205,20 @@ def update_raw_versions(version: str, filename: str) -> set[str]:
     return {filename}
 
 
+def update_license_files(version: str) -> set[str]:
+    base_url = f"https://raw.githubusercontent.com/Kitware/CMake/refs/tags/v{version}"
+    dest_dir = ROOT_DIR / "cmake-licenses"
+    updated_files = set()
+    for file in ["CONTRIBUTORS.rst",  "LICENSE.rst"]:
+        url = f"{base_url}/{file}"
+        dest_path = dest_dir / file
+        request = requests.get(url)
+        request.raise_for_status()
+        dest_path.write_text(request.text, newline="\n")
+        updated_files.add(str(dest_path.relative_to(ROOT_DIR)))
+    return updated_files
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -236,6 +250,7 @@ def main() -> None:
     filenames |= update_raw_versions(args.cmake_version, "docs/update_cmake_version.rst")
     filenames |= update_raw_versions(args.cmake_version, "docs/make_a_release.rst")
     filenames |= update_pyproject_toml(args.cmake_version)
+    filenames |= update_license_files(args.cmake_version)
 
     if args.quiet:
         return
