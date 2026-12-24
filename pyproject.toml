@@ -139,7 +139,8 @@ inherit.config-settings = "append"
 # disable some tests
 # - BootstrapTest fails with custom OpenSSL and probably does not make much sense for this project
 # - RunCMake.CompilerId fails because architecture id is not detected properly for gfortran on Ubuntu 20.04 https://gitlab.kitware.com/cmake/cmake/-/issues/27129
-config-settings."cmake.define.RUN_CMAKE_TEST_EXCLUDE" = "BootstrapTest|RunCMake.CompilerId"
+# - RunCMake.execute_process fails because QEMU prints on stderr on SIGSEGV
+config-settings."cmake.define.RUN_CMAKE_TEST_EXCLUDE" = "BootstrapTest|RunCMake.CompilerId|RunCMake.execute_process"
 
 [[tool.cibuildwheel.overrides]]
 select = ["*-musllinux_*"]
@@ -150,7 +151,7 @@ inherit.config-settings = "append"
 config-settings."cmake.define.RUN_CMAKE_TEST_EXCLUDE" = "BootstrapTest|CTestTestFdSetSize|ExportImport|RunCMake.install|RunCMake.RuntimePath|RunCMake.file-GET_RUNTIME_DEPENDENCIES|RunCMake.InstallPrep"
 
 [[tool.cibuildwheel.overrides]]
-select = ["*-musllinux_ppc64le", "*-musllinux_s390x"]
+select = ["*-musllinux_armv7l", "*-musllinux_ppc64le", "*-musllinux_s390x"]
 inherit.config-settings = "append"
 # disable some tests
 # - BootstrapTest fails with custom OpenSSL and probably does not make much sense for this project
