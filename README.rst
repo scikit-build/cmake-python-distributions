@@ -25,6 +25,12 @@ available on ``PATH`` (``ccmake`` is not included on Windows). The package is
 also commonly used as a build-time dependency, for example in a
 ``pyproject.toml`` ``build-system.requires`` list.
 
+Projects using scikit-build-core can omit ``cmake`` from ``build-system.requires``.
+In a clean build environment, the backend checks ``PATH`` for a ``cmake`` that meets
+the project's version requirement and requests the Python distribution if it cannot
+find one. See the `scikit-build-core configuration example
+<https://scikit-build-core.readthedocs.io/en/stable/guide/getting_started.html#python-package-configuration>`_.
+
 Latest Release
 --------------
 
